@@ -1,49 +1,95 @@
+
+using API.Data;
 using API.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
 builder.Services.AddDbContext<AppDataContext>();
 
 var app = builder.Build();
 
-app.MapGet("/", () => "COLOQUE O SEU NOME");
+app.MapGet("/", () => "Erick");
 
-//ENDPOINTS DE CHAMADO
-//GET: http://localhost:5000/api/chamado/listar
+// GET: listar todos os chamados
 app.MapGet("/api/chamado/listar", ([FromServices] AppDataContext ctx) =>
 {
-    if (ctx.Chamados.Any())
+    var chamados = ctx.Chamados.ToList();
+
+    if (chamados.Any())
     {
-        return Results.Ok(ctx.Chamados.ToList());
+        return Results.Ok(chamados);
     }
+
     return Results.NotFound("Nenhum chamado encontrado");
 });
 
-//POST: http://localhost:5000/api/chamado/cadastrar
+// POST: cadastrar chamado
 app.MapPost("/api/chamado/cadastrar", ([FromServices] AppDataContext ctx, [FromBody] Chamado chamado) =>
 {
+    chamado.Id = 0;
+    chamado.CriadoEm = DateTime.Now;
+    chamado.Status = "Aberto";
+
     ctx.Chamados.Add(chamado);
     ctx.SaveChanges();
+
     return Results.Created("", chamado);
 });
 
-//PATCH: http://localhost:5000/api/chamado/alterar/{id}
+// PATCH: alterar status do chamado
 app.MapPatch("/api/chamado/alterar/{id}", ([FromServices] AppDataContext ctx, [FromRoute] int id) =>
 {
-    //Implementar a alteração do status do chamado
+    var chamado = ctx.Chamados.Find(id);
+
+    if (chamado == null)
+    {
+        return Results.NotFound("Chamado não encontrado");
+    }
+
+    if (chamado.Status == "Aberto")
+    {
+        chamado.Status = "Em atendimento";
+    }
+    else if (chamado.Status == "Em atendimento")
+    {
+        chamado.Status = "Resolvido";
+    }
+
+    ctx.SaveChanges();
+
+    return Results.Ok(chamado);
 });
 
-//GET: http://localhost:5000/api/chamado/naoresolvidos
+// GET: listar chamados não resolvidos
 app.MapGet("/api/chamado/naoresolvidos", ([FromServices] AppDataContext ctx) =>
 {
-    //Implementar a listagem dos chamados não resolvidos
+    var chamados = ctx.Chamados
+        .Where(c => c.Status == "Aberto" || c.Status == "Em atendimento")
+        .ToList();
+
+    if (chamados.Any())
+    {
+        return Results.Ok(chamados);
+    }
+
+    return Results.NotFound("Nenhum chamado não resolvido encontrado");
 });
 
-//GET: http://localhost:5000/api/chamado/resolvidos
+// GET: listar chamados resolvidos
 app.MapGet("/api/chamado/resolvidos", ([FromServices] AppDataContext ctx) =>
 {
-    //Implementar a listagem dos chamados resolvidos
+    var chamados = ctx.Chamados
+        .Where(c => c.Status == "Resolvido")
+        .ToList();
+
+    if (chamados.Any())
+    {
+        return Results.Ok(chamados);
+    }
+
+    return Results.NotFound("Nenhum chamado resolvido encontrado");
 });
 
 app.Run();

@@ -1,22 +1,50 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using API.Models;
+using Microsoft.EntityFrameworkCore;
 
-namespace API.Models;
+namespace API.Data;
 
 public class AppDataContext : DbContext
 {
     public DbSet<Chamado> Chamados { get; set; }
 
+    public AppDataContext(DbContextOptions<AppDataContext> options)
+        : base(options)
+    {
+    }
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseSqlite("Data Source=SEU_NOME.db");
+        if (!optionsBuilder.IsConfigured)
+        {
+            optionsBuilder.UseSqlite("Data Source=Erick.db");
+        }
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Chamado>().HasData(
-            new Chamado { Id = 1, Descricao = "Formatar computador", CriadoEm = DateTime.Now.AddDays(7), Status = "Aberto" },
-            new Chamado { Id = 2, Descricao = "Trocar tinta da impressora", CriadoEm = DateTime.Now.AddDays(3), Status = "Aberto" },
-            new Chamado { Id = 3, Descricao = "Trocar teclado", CriadoEm = DateTime.Now.AddDays(14), Status = "Aberto" }
+            new Chamado
+            {
+                Id = 1,
+                Descricao = "Formatar computador",
+                CriadoEm = new DateTime(2026, 11, 30, 10, 0, 0),
+                Status = "Aberto"
+            },
+            new Chamado
+            {
+                Id = 2,
+                Descricao = "Trocar tinta da impressora",
+                CriadoEm = new DateTime(2026, 11, 30, 11, 0, 0),
+                Status = "Aberto"
+            },
+            new Chamado
+            {
+                Id = 3,
+                Descricao = "Trocar teclado",
+                CriadoEm = new DateTime(2026, 11, 30, 12, 0, 0),
+                Status = "Aberto"
+            }
         );
     }
 }
